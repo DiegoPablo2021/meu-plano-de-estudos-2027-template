@@ -1,10 +1,18 @@
+import { emptyProfile, normalizeProfile } from "./profile.js";
+
 export const YEAR = 2027;
 
 export function initial() {
   return {
-    version: 1,
+    version: 2,
     updatedAt: Date.now(),
-    settings: { name: "", goal: 3, theme: "dark", lang: "pt" },
+    settings: {
+      name: "",
+      goal: 3,
+      theme: "dark",
+      lang: "pt",
+      profile: emptyProfile(),
+    },
     books: [],
     courses: [],
     sessions: [],
@@ -40,7 +48,7 @@ export function normalizeState(input) {
   const goal = Number(saved.goal);
   return {
     ...input,
-    version: 1,
+    version: 2,
     books: input.books.map((book) => ({
       ...book,
       total: Math.max(0, Number(book.total) || 0),
@@ -50,6 +58,7 @@ export function normalizeState(input) {
     settings: {
       ...defaults,
       ...saved,
+      profile: normalizeProfile(saved.profile),
       name:
         typeof saved.name === "string" ? saved.name.trim().slice(0, 80) : "",
       goal: Number.isInteger(goal) && goal >= 1 && goal <= 100 ? goal : 3,

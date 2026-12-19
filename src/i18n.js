@@ -345,3 +345,48 @@ Object.assign(L.en, {
   growthDashboard: "Communication in meetings",
   growthDashboardSub: "Track your participation and what you learn.",
 });
+
+Object.assign(L.pt, {
+  profileIntro: "Adicione apenas os dados que quiser mostrar no seu espaço.",
+  profilePhoto: "Foto do perfil",
+  profilePhotoChoose: "Escolher foto",
+  profilePhotoRemove: "Remover foto",
+  profilePhotoHint:
+    "JPG, PNG ou WebP, até 5 MB. A imagem é reduzida antes de salvar.",
+  profilePhotoError:
+    "Não foi possível usar a foto. Escolha JPG, PNG ou WebP com até 5 MB.",
+  profileBirthDate: "Data de nascimento",
+  profilePhone: "Telefone",
+  profileLinkedIn: "LinkedIn",
+  profilePortfolio: "Portfólio",
+  profileGitHub: "GitHub",
+  profileInstagram: "Instagram",
+  profilePrivacy:
+    "Esses dados são opcionais e entram na sincronização quando ela está ativa.",
+  backupIntro:
+    "O JSON permite restaurar todos os dados, inclusive a foto. O Excel (.xlsx) é uma planilha para consulta e análise.",
+  exportXlsx: "Exportar Excel (.xlsx)",
+  exportError: "Não foi possível criar a planilha. Tente novamente.",
+});
+Object.assign(L.en, {
+  profileIntro: "Add only the details you want to keep in your space.",
+  profilePhoto: "Profile photo",
+  profilePhotoChoose: "Choose photo",
+  profilePhotoRemove: "Remove photo",
+  profilePhotoHint:
+    "JPG, PNG or WebP, up to 5 MB. The image is resized before saving.",
+  profilePhotoError:
+    "Could not use this photo. Choose JPG, PNG or WebP up to 5 MB.",
+  profileBirthDate: "Date of birth",
+  profilePhone: "Phone",
+  profileLinkedIn: "LinkedIn",
+  profilePortfolio: "Portfolio",
+  profileGitHub: "GitHub",
+  profileInstagram: "Instagram",
+  profilePrivacy:
+    "These details are optional and are synced when cloud sync is enabled.",
+  backupIntro:
+    "JSON restores all data, including your photo. Excel (.xlsx) is for viewing and analysis.",
+  exportXlsx: "Export Excel (.xlsx)",
+  exportError: "Could not create the spreadsheet. Please try again.",
+});

@@ -17,6 +17,9 @@ const publicFiles = [
   "icon-512.png",
   "src/model.js",
   "src/i18n.js",
+  "src/profile.js",
+  "src/profile-ui.js",
+  "src/xlsx.js",
 ];
 
 await rm(output, { recursive: true, force: true });

@@ -1,11 +1,14 @@
-const CACHE = "meu-plano-2027-v1";
+const CACHE = "meu-plano-2027-v2";
 const FILES = [
   "./",
   "./index.html",
-  "./styles.css?v=1",
-  "./app.js?v=1",
+  "./styles.css?v=2",
+  "./app.js?v=2",
   "./src/model.js",
   "./src/i18n.js",
+  "./src/profile.js",
+  "./src/profile-ui.js",
+  "./src/xlsx.js",
   "./manifest.webmanifest",
   "./icon.svg",
   "./icon-192.png",

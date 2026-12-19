@@ -9,7 +9,7 @@ O aplicativo funciona no navegador do computador e do celular. Sem Firebase, os 
 1. Use **Use this template** no GitHub ou baixe o ZIP do repositório.
 2. Instale [Node.js](https://nodejs.org/) e execute `node server.js` na pasta do projeto. No Windows, você também pode abrir `iniciar.cmd`.
 3. Abra `http://localhost:8765`.
-4. Em **Ajustes**, informe seu nome e a meta diária de leitura.
+4. Em **Ajustes**, informe seu nome e a meta diária de leitura. Se quiser, adicione uma foto e contatos.
 5. Em **Livros** e **Cursos**, cadastre os itens que deseja acompanhar.
 
 Não abra `index.html` diretamente como arquivo. O servidor local é necessário para carregar os módulos JavaScript e a PWA corretamente.
@@ -19,7 +19,8 @@ Não abra `index.html` diretamente como arquivo. O servidor local é necessário
 - Dashboard com indicadores, meta semanal, barras de progresso, gráficos e previsão de leitura.
 - Cadastro de livros físicos ou digitais, páginas, situação, notas e links.
 - Cadastro de cursos, percentual concluído, horas estudadas, notas e links.
-- Histórico de leituras e estudos, com exportação e importação de JSON.
+- Perfil opcional com foto, data de nascimento, telefone, LinkedIn, portfólio, GitHub e Instagram.
+- Histórico de leituras e estudos, com exportação e importação de JSON e exportação Excel (.xlsx).
 - Área opcional para acompanhar a participação e a comunicação em reuniões.
 - Temas claro e escuro e interface em português e inglês.
 - PWA instalável no celular após publicação em HTTPS.
@@ -41,7 +42,9 @@ npm run build
 
 ## Privacidade e limites
 
-O projeto não contém foto, e-mail, livros, cursos ou credenciais do autor. A configuração Web do Firebase que cada usuário adicionar identifica seu projeto, mas não substitui as regras de segurança. A exportação JSON oferece uma cópia portátil dos registros.
+O projeto não contém foto, e-mail, livros, cursos ou credenciais do autor. A configuração Web do Firebase que cada usuário adicionar identifica seu projeto, mas não substitui as regras de segurança. A exportação JSON oferece uma cópia portátil de todos os registros, incluindo a foto personalizada. O Excel é para consulta e análise e não inclui a imagem.
+
+Os campos do perfil são opcionais. A foto é reduzida antes de salvar e os dados do perfil são sincronizados com o Firebase da própria pessoa quando essa função está ativada.
 
 O estado inteiro fica em um documento Firestore. Essa estrutura é adequada ao uso pessoal, mas edições simultâneas em vários aparelhos podem sobrescrever a edição anterior. Para históricos extensos ou colaboração, o modelo de dados precisará ser dividido em documentos.
 

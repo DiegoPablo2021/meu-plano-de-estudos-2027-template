@@ -48,7 +48,7 @@ test("um backup preserva livros, cursos e leituras", () => {
   assert.equal(migrated.courses[0].progress, 42);
   assert.equal(migrated.courses[0].link, "https://example.com");
   assert.equal(migrated.settings.name, "Ana Lima");
-  assert.equal(migrated.version, 1);
+  assert.equal(migrated.version, 2);
   assert.deepEqual(migrated.growthSessions, []);
   assert.deepEqual(migrated.studySessions, []);
   assert.throws(() => normalizeState({ ...old, books: "invalid" }), TypeError);

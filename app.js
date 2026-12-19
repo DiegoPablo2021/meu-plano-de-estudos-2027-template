@@ -17,6 +17,9 @@ import {
   calculateNextForecast,
 } from "./src/model.js";
 import { L } from "./src/i18n.js";
+import { normalizeProfile, photoFromFile } from "./src/profile.js";
+import { renderProfileCard } from "./src/profile-ui.js";
+import { createXlsx } from "./src/xlsx.js";
 
 const KEY = "meu-plano-2027-v1";
 let hadLocalData = false;
@@ -40,6 +43,7 @@ let state = load(),
   authUser = null,
   authReady = false;
 let modalReturnFocus = null;
+let profilePhotoDraft;
 const el = (id) => document.getElementById(id);
 const esc = (s) =>
   String(s ?? "").replace(
@@ -124,9 +128,21 @@ function renderChrome() {
       : "Meu Plano de Estudos 2027";
   el("brand-name").textContent = displayName;
   el("profile-name").textContent = displayName;
-  el("brand-initials").textContent = initials;
-  el("avatar-initials").textContent = initials;
-  el("mobile-initials").textContent = initials;
+  for (const id of ["brand-avatar", "sidebar-avatar", "mobile-avatar"]) {
+    const target = el(id);
+    const picture = state.settings.profile?.photo;
+    if (picture) {
+      const img = document.createElement("img");
+      img.src = picture;
+      img.alt = displayName;
+      img.className = "profile-photo";
+      target.replaceChildren(img);
+    } else {
+      const span = document.createElement("span");
+      span.textContent = initials;
+      target.replaceChildren(span);
+    }
+  }
   document
     .querySelector(".nav")
     .setAttribute(
@@ -281,7 +297,7 @@ function renderHistory() {
   }`;
 }
 function renderSettings() {
-  return `<div class="page-head"><div><div class="kicker">${t("eyebrow")}</div><h1>${t("settingsTitle")}</h1><p>${t("settingsIntro")}</p></div></div><div class="settings-grid"><section class="card settings-block"><h2>${t("profileTitle")}</h2><p>${t("profileIntro")}</p><form id="profile-form"><div class="field"><label for="profile-name-input">${t("profileName")}</label><input id="profile-name-input" type="text" maxlength="80" value="${esc(state.settings.name || "")}" placeholder="${t("profilePlaceholder")}" required></div><button class="btn primary">${t("save")}</button></form></section><section class="card settings-block"><h2>${t("dailyGoal")}</h2><p>${t("dailyGoalHint")}</p><form id="goal-form"><div class="field"><label for="goal-input">${t("pages")}</label><input id="goal-input" type="number" min="1" max="100" value="${Number(state.settings.goal) || 3}" required></div><button class="btn primary">${t("save")}</button></form></section><section class="card settings-block"><h2>${t("cloud")}</h2><p>${t("cloudIntro")}</p><div class="cloud-status ${authUser ? "online" : ""}">${authUser ? `${t("cloudOnline")} · ${esc(authUser.email || "")}` : firebaseConfig ? t("cloudLocal") : t("cloudUnavailable")}</div><div><button class="btn ${authUser ? "ghost" : "primary"}" data-action="${authUser ? "signout" : "signin"}" ${!firebaseConfig ? "disabled" : ""}>${authUser ? t("signOut") : t("signIn")}</button></div></section><section class="card settings-block"><h2>${t("backup")}</h2><p>${t("backupIntro")}</p><div class="actions"><button class="btn" data-action="export">${t("export")}</button> <button class="btn ghost" data-action="import">${t("import")}</button></div><input id="import-file" type="file" accept="application/json,.json" hidden></section></div>`;
+  return `<div class="page-head"><div><div class="kicker">${t("eyebrow")}</div><h1>${t("settingsTitle")}</h1><p>${t("settingsIntro")}</p></div></div><div class="settings-grid">${renderProfileCard(state.settings, t, esc)}<section class="card settings-block"><h2>${t("dailyGoal")}</h2><p>${t("dailyGoalHint")}</p><form id="goal-form"><div class="field"><label for="goal-input">${t("pages")}</label><input id="goal-input" type="number" min="1" max="100" value="${Number(state.settings.goal) || 3}" required></div><button class="btn primary">${t("save")}</button></form></section><section class="card settings-block"><h2>${t("cloud")}</h2><p>${t("cloudIntro")}</p><div class="cloud-status ${authUser ? "online" : ""}">${authUser ? `${t("cloudOnline")} · ${esc(authUser.email || "")}` : firebaseConfig ? t("cloudLocal") : t("cloudUnavailable")}</div><div><button class="btn ${authUser ? "ghost" : "primary"}" data-action="${authUser ? "signout" : "signin"}" ${!firebaseConfig ? "disabled" : ""}>${authUser ? t("signOut") : t("signIn")}</button></div></section><section class="card settings-block"><h2>${t("backup")}</h2><p>${t("backupIntro")}</p><div class="actions"><button class="btn" data-action="export">${t("export")}</button><button class="btn ghost" data-action="export-xlsx">${t("exportXlsx")}</button><button class="btn ghost" data-action="import">${t("import")}</button></div><input id="import-file" type="file" accept="application/json,.json" hidden></section></div>`;
 }
 function render() {
   renderChrome();
@@ -653,6 +669,44 @@ function exportData() {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+function exportXlsx() {
+  try {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(createXlsx(state));
+    a.download = "meu-plano-2027.xlsx";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  } catch (error) {
+    console.error(error);
+    toast(t("exportError"));
+  }
+}
+function showProfilePhotoPreview() {
+  const target = el("profile-photo-preview");
+  if (!target) return;
+  const photo =
+    profilePhotoDraft === undefined
+      ? state.settings.profile?.photo
+      : profilePhotoDraft;
+  if (photo) {
+    const image = document.createElement("img");
+    image.src = photo;
+    image.alt = t("profilePhoto");
+    target.replaceChildren(image);
+  } else {
+    const initials = (state.settings.name || "27")
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() || "")
+      .join("");
+    const span = document.createElement("span");
+    span.textContent = initials;
+    target.replaceChildren(span);
+  }
+  const remove = document.querySelector('[data-action="profile-photo-remove"]');
+  if (remove) remove.disabled = !photo;
+}
 function importData(file) {
   if (!file) return;
   const reader = new FileReader();
@@ -694,6 +748,7 @@ document.addEventListener("click", async (e) => {
   const nav = e.target.closest("[data-view]");
   if (nav) {
     view = nav.dataset.view;
+    if (view !== "settings") profilePhotoDraft = undefined;
     render();
     window.scrollTo(0, 0);
     return;
@@ -750,6 +805,16 @@ document.addEventListener("click", async (e) => {
     case "export":
       exportData();
       break;
+    case "export-xlsx":
+      exportXlsx();
+      break;
+    case "profile-photo-remove":
+      profilePhotoDraft = "";
+      showProfilePhotoPreview();
+      break;
+    case "profile-photo-choose":
+      el("profile-photo-input").click();
+      break;
     case "import":
       el("import-file").click();
       break;
@@ -761,8 +826,16 @@ document.addEventListener("click", async (e) => {
       break;
   }
 });
-document.addEventListener("change", (e) => {
+document.addEventListener("change", async (e) => {
   if (e.target.id === "import-file") importData(e.target.files?.[0]);
+  if (e.target.id === "profile-photo-input" && e.target.files?.[0]) {
+    try {
+      profilePhotoDraft = await photoFromFile(e.target.files[0]);
+      showProfilePhotoPreview();
+    } catch {
+      toast(t("profilePhotoError"));
+    }
+  }
 });
 document.addEventListener("submit", (e) => {
   if (e.target.id === "profile-form") {
@@ -770,6 +843,24 @@ document.addEventListener("submit", (e) => {
     const name = el("profile-name-input").value.trim();
     if (!name) return toast(t("invalid"));
     state.settings.name = name.slice(0, 80);
+    const values = Object.fromEntries(
+      [
+        "birthDate",
+        "phone",
+        "linkedin",
+        "portfolio",
+        "github",
+        "instagram",
+      ].map((key) => [key, el(`profile-${key}`).value]),
+    );
+    state.settings.profile = normalizeProfile({
+      ...values,
+      photo:
+        profilePhotoDraft === undefined
+          ? state.settings.profile?.photo
+          : profilePhotoDraft,
+    });
+    profilePhotoDraft = undefined;
     persist();
     toast(t("saved"));
     return;
@@ -804,7 +895,7 @@ if (firebaseConfig) {
           hadLocalData = true;
           localStorage.setItem(KEY, JSON.stringify(state));
         }
-        if (Number(remote.version || 0) < 1) {
+        if (Number(remote.version || 0) < 2) {
           state.updatedAt = Math.max(
             Date.now(),
             (state.updatedAt || 0) + 1,
@@ -820,7 +911,7 @@ if (firebaseConfig) {
       if (remote && (remote.updatedAt || 0) > (state.updatedAt || 0)) {
         state = normalizeState(remote);
         hadLocalData = true;
-        if (Number(remote.version || 0) < 1) {
+        if (Number(remote.version || 0) < 2) {
           state.updatedAt = Math.max(Date.now(), (remote.updatedAt || 0) + 1);
           cloud?.save(state);
         }
