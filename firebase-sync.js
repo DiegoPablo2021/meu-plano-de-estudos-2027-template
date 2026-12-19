@@ -1,5 +1,9 @@
 // Módulos oficiais do Firebase, carregados somente quando firebase-config.js for preenchido.
-export async function connectCloud(config, { onAuth, onRemote, onError }) {
+export async function connectCloud(
+  config,
+  { onAuth, onRemote, onError },
+  options = {},
+) {
   const [
     { initializeApp },
     {
@@ -9,6 +13,12 @@ export async function connectCloud(config, { onAuth, onRemote, onError }) {
       signInWithPopup,
       signInWithRedirect,
       signOut,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      sendEmailVerification,
+      sendPasswordResetEmail,
+      reload,
+      getIdToken,
     },
     {
       initializeFirestore,
@@ -34,8 +44,12 @@ export async function connectCloud(config, { onAuth, onRemote, onError }) {
   let current = null,
     unsubscribe = null,
     timer = null,
-    pending = null;
-  const ref = (userId) => doc(db, "users", userId, "data", "main");
+    pending = null,
+    writable = false;
+  const ref = (userId) =>
+    options.sharedPlanPath
+      ? doc(db, ...options.sharedPlanPath)
+      : doc(db, "users", userId, "data", "main");
   const clearPending = () => {
     clearTimeout(timer);
     timer = null;
@@ -61,8 +75,42 @@ export async function connectCloud(config, { onAuth, onRemote, onError }) {
       clearPending();
       await signOut(auth);
     },
+    async signUp(email, password) {
+      if (
+        options.allowedEmails &&
+        !options.allowedEmails.includes(email.trim().toLowerCase())
+      )
+        throw { code: "app/email-not-allowed" };
+      const credential = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password,
+      );
+      await sendEmailVerification(credential.user);
+    },
+    async signInEmail(email, password) {
+      if (
+        options.allowedEmails &&
+        !options.allowedEmails.includes(email.trim().toLowerCase())
+      )
+        throw { code: "app/email-not-allowed" };
+      await signInWithEmailAndPassword(auth, email, password);
+    },
+    async resetPassword(email) {
+      await sendPasswordResetEmail(auth, email);
+    },
+    async resendVerification() {
+      if (auth.currentUser && !auth.currentUser.emailVerified)
+        await sendEmailVerification(auth.currentUser);
+    },
+    async refreshVerification() {
+      if (!auth.currentUser) return;
+      await reload(auth.currentUser);
+      await getIdToken(auth.currentUser, true);
+      await loadUser(auth.currentUser);
+    },
     save(data) {
-      if (!current) return;
+      if (!current || !current.emailVerified || !writable) return;
       const userId = current.uid;
       pending = structuredClone(data);
       clearTimeout(timer);
@@ -78,38 +126,60 @@ export async function connectCloud(config, { onAuth, onRemote, onError }) {
       }, 500);
     },
   };
-  onAuthStateChanged(
-    auth,
-    async (user) => {
-      if (unsubscribe) {
-        unsubscribe();
-        unsubscribe = null;
+  async function loadUser(user) {
+    writable = false;
+    if (unsubscribe) {
+      unsubscribe();
+      unsubscribe = null;
+    }
+    if (current?.uid !== user?.uid) clearPending();
+    current = user;
+    if (!user) {
+      onAuth(null, null, api);
+      return;
+    }
+    if (!user.emailVerified) {
+      onAuth(user, null, api, { verificationPending: true });
+      return;
+    }
+    if (
+      options.allowedEmails &&
+      !options.allowedEmails.includes(user.email?.toLowerCase())
+    ) {
+      onAuth(user, null, api, { accessDenied: true });
+      return;
+    }
+    try {
+      const target = ref(user.uid);
+      let snap = await getDoc(target);
+      if (current?.uid !== user.uid) return;
+      if (options.sharedPlanPath && !snap.exists()) {
+        if (user.email?.toLowerCase() !== options.migrationEmail) {
+          onAuth(user, null, api, { migrationPending: true });
+          return;
+        }
+        const legacy = await getDoc(doc(db, "users", user.uid, "data", "main"));
+        if (legacy.exists()) {
+          await setDoc(target, legacy.data());
+          snap = await getDoc(target);
+        }
       }
-      if (current?.uid !== user?.uid) clearPending();
-      current = user;
-      if (!user) {
-        onAuth(null, null, api);
-        return;
-      }
-      try {
-        const snap = await getDoc(ref(user.uid));
-        if (current?.uid !== user.uid) return;
-        const remote = snap.exists() ? snap.data() : null;
-        onAuth(user, remote, api);
-        unsubscribe = onSnapshot(
-          ref(user.uid),
-          (s) => {
-            if (s.exists() && !s.metadata.hasPendingWrites) onRemote(s.data());
-          },
-          onError,
-        );
-      } catch (e) {
-        if (current?.uid !== user.uid) return;
-        onError(e);
-        onAuth(user, null, api, { loadFailed: true });
-      }
-    },
-    onError,
-  );
+      if (current?.uid !== user.uid) return;
+      writable = true;
+      onAuth(user, snap.exists() ? snap.data() : null, api);
+      unsubscribe = onSnapshot(
+        target,
+        (s) => {
+          if (s.exists() && !s.metadata.hasPendingWrites) onRemote(s.data());
+        },
+        onError,
+      );
+    } catch (e) {
+      if (current?.uid !== user.uid) return;
+      onError(e);
+      onAuth(user, null, api, { loadFailed: true });
+    }
+  }
+  onAuthStateChanged(auth, loadUser, onError);
   return api;
 }

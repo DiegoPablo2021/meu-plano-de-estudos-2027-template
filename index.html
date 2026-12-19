@@ -13,7 +13,7 @@
     />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=2" />
+    <link rel="stylesheet" href="styles.css?v=3" />
     <title>Meu Plano de Estudos 2027</title>
   </head>
   <body data-theme="dark">
@@ -21,7 +21,7 @@
       <aside class="sidebar">
         <div class="brand">
           <div class="brand-mark" id="brand-avatar">
-            <span>27</span>
+            <img src="avatar-placeholder.svg" alt="" />
           </div>
           <div>
             <strong id="brand-name">Seu nome</strong
@@ -54,7 +54,9 @@
           </button>
         </nav>
         <div class="sidebar-foot">
-          <div class="avatar" id="sidebar-avatar">27</div>
+          <div class="avatar" id="sidebar-avatar">
+            <img src="avatar-placeholder.svg" alt="" />
+          </div>
           <div>
             <strong id="profile-name">Seu nome</strong
             ><small id="sync-label">Salvo neste dispositivo</small>
@@ -65,7 +67,7 @@
         <header class="topbar">
           <div class="top-identity">
             <div class="mobile-mark" id="mobile-avatar">
-              <span>27</span>
+              <img src="avatar-placeholder.svg" alt="" />
             </div>
             <div class="eyebrow" data-i18n="eyebrow">
               PLANEJAMENTO PESSOAL / 2027
@@ -94,15 +96,29 @@
               celular.
             </p>
           </div>
-          <button class="btn primary" data-action="signin" data-i18n="signIn">
-            Entrar com Google
-          </button>
+          <div class="actions auth-actions">
+            <button class="btn primary" data-action="signin" data-i18n="signIn">
+              Entrar com Google</button
+            ><button
+              class="btn ghost"
+              data-action="email-signin"
+              data-i18n="emailSignIn"
+            >
+              Entrar com e-mail</button
+            ><button
+              class="btn ghost"
+              data-action="email-signup"
+              data-i18n="signUpHere"
+            >
+              Cadastre-se aqui
+            </button>
+          </div>
         </section>
         <div id="view"></div>
       </main>
     </div>
     <div id="modal-root"></div>
     <div id="toast" role="status" aria-live="polite"></div>
-    <script type="module" src="app.js?v=2"></script>
+    <script type="module" src="app.js?v=3"></script>
   </body>
 </html>

@@ -390,3 +390,74 @@ Object.assign(L.en, {
   exportXlsx: "Export Excel (.xlsx)",
   exportError: "Could not create the spreadsheet. Please try again.",
 });
+
+Object.assign(L.pt, {
+  cloudIntro:
+    "Entre com Google ou e-mail para manter seus dados sincronizados.",
+  cloudOnline: "Sincronizado",
+  syncPromptText:
+    "Entre com Google ou e-mail para acessar seus dados no computador e no celular.",
+  emailSignIn: "Entrar com e-mail",
+  signUpHere: "Cadastre-se aqui",
+  createAccount: "Criar conta",
+  authEmail: "E-mail",
+  authPassword: "Senha",
+  authConfirm: "Confirme a senha",
+  signUpHint:
+    "Crie sua conta com um e-mail válido. Você receberá um link de confirmação.",
+  emailSignInHint: "Entre com seu e-mail e senha.",
+  forgotPassword: "Esqueceu a senha?",
+  sendReset: "Enviar link",
+  resetSent: "Se a conta existir, enviaremos um link para redefinir a senha.",
+  verifyPending: "E-mail ainda não confirmado",
+  verifySent: "Enviamos o link de confirmação para seu e-mail.",
+  verifyResend: "Reenviar confirmação",
+  verifyRefresh: "Já confirmei meu e-mail",
+  verifyStillPending:
+    "Ainda não foi possível confirmar. Abra o link recebido por e-mail.",
+  migrationPending:
+    "Entre com seu Google uma vez para trazer o histórico existente. Depois, use este e-mail normalmente.",
+  authPasswordMismatch: "As senhas não coincidem.",
+  authEmailUsed: "Este e-mail já tem uma conta. Entre ou redefina a senha.",
+  authInvalidEmail: "Informe um e-mail válido.",
+  authWeakPassword: "Escolha uma senha com pelo menos 6 caracteres.",
+  authInvalidCredentials: "E-mail ou senha incorretos.",
+  authTooManyRequests: "Muitas tentativas. Aguarde um pouco e tente novamente.",
+  authProviderDisabled:
+    "O cadastro por e-mail ainda não está ativado neste projeto Firebase.",
+});
+Object.assign(L.en, {
+  cloudIntro: "Sign in with Google or email to keep your data in sync.",
+  cloudOnline: "Synced",
+  syncPromptText:
+    "Sign in with Google or email to access your data on your computer and phone.",
+  emailSignIn: "Sign in with email",
+  signUpHere: "Create an account",
+  createAccount: "Create account",
+  authEmail: "Email",
+  authPassword: "Password",
+  authConfirm: "Confirm password",
+  signUpHint:
+    "Use a valid email address. We will send you a verification link.",
+  emailSignInHint: "Sign in with your email and password.",
+  forgotPassword: "Forgot your password?",
+  sendReset: "Send link",
+  resetSent: "If the account exists, we will send a password reset link.",
+  verifyPending: "Email not verified yet",
+  verifySent: "We sent a verification link to your email.",
+  verifyResend: "Resend verification",
+  verifyRefresh: "I have verified my email",
+  verifyStillPending:
+    "Verification is still pending. Open the link in your email.",
+  migrationPending:
+    "Sign in with Google once to move your existing history. Then use this email as usual.",
+  authPasswordMismatch: "Passwords do not match.",
+  authEmailUsed:
+    "This email already has an account. Sign in or reset your password.",
+  authInvalidEmail: "Enter a valid email address.",
+  authWeakPassword: "Choose a password with at least 6 characters.",
+  authInvalidCredentials: "Incorrect email or password.",
+  authTooManyRequests: "Too many attempts. Please wait and try again.",
+  authProviderDisabled:
+    "Email sign-up is not enabled in this Firebase project yet.",
+});

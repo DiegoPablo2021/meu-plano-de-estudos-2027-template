@@ -23,11 +23,11 @@ Não abra `index.html` diretamente como arquivo. O servidor local é necessário
 - Histórico de leituras e estudos, com exportação e importação de JSON e exportação Excel (.xlsx).
 - Área opcional para acompanhar a participação e a comunicação em reuniões.
 - Temas claro e escuro e interface em português e inglês.
-- PWA instalável no celular após publicação em HTTPS.
+- PWA instalável no celular após publicação em HTTPS. Login Google ou cadastro por e-mail e senha, com confirmação por e-mail e recuperação de senha.
 
 ## Sincronização e publicação
 
-Cada pessoa deve usar **seu próprio projeto Firebase**. O arquivo [`firebase-config.js`](firebase-config.js) começa com `null`, então o app não se conecta ao projeto de outra pessoa. O [guia de configuração](docs/CONFIGURACAO.md) cobre Firebase Authentication, Firestore, regras de acesso e Hosting. Os dados de cada usuário ficam em `users/{uid}/data/main`, acessíveis apenas ao próprio UID conforme [`firestore.rules`](firestore.rules).
+Cada pessoa deve usar **seu próprio projeto Firebase**. O arquivo [`firebase-config.js`](firebase-config.js) começa com `null`, então o app não se conecta ao projeto de outra pessoa. O [guia de configuração](docs/CONFIGURACAO.md) cobre os provedores Google e E-mail/senha, Firestore, regras de acesso e Hosting. Os dados de cada usuário ficam em `users/{uid}/data/main`, acessíveis apenas ao próprio UID com e-mail verificado conforme [`firestore.rules`](firestore.rules). Sem Firebase configurado, os botões de login aparecem desativados e os dados permanecem neste navegador.
 
 ## Desenvolvimento
 

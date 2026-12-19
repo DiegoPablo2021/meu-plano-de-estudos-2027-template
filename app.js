@@ -1,5 +1,6 @@
 import { firebaseConfig } from "./firebase-config.js";
 import { connectCloud } from "./firebase-sync.js";
+import { renderCloudCard, authErrorMessage } from "./src/auth-ui.js";
 import {
   initial,
   normalizeState,
@@ -41,7 +42,9 @@ let state = load(),
   filter = "all",
   cloud = null,
   authUser = null,
-  authReady = false;
+  authReady = false,
+  verificationPending = false,
+  migrationPending = false;
 let modalReturnFocus = null;
 let profilePhotoDraft;
 const el = (id) => document.getElementById(id);
@@ -119,7 +122,7 @@ function renderChrome() {
         .slice(0, 2)
         .map((part) => part[0].toUpperCase())
         .join("")
-    : "27";
+    : "";
   document.body.dataset.theme = state.settings.theme || "dark";
   document.documentElement.lang = state.settings.lang === "en" ? "en" : "pt-BR";
   document.title =
@@ -137,10 +140,15 @@ function renderChrome() {
       img.alt = displayName;
       img.className = "profile-photo";
       target.replaceChildren(img);
-    } else {
+    } else if (initials) {
       const span = document.createElement("span");
       span.textContent = initials;
       target.replaceChildren(span);
+    } else {
+      const image = document.createElement("img");
+      image.src = "avatar-placeholder.svg";
+      image.alt = "";
+      target.replaceChildren(image);
     }
   }
   document
@@ -188,7 +196,13 @@ function renderChrome() {
     state.settings.lang === "en"
       ? "Personal plan · 2027"
       : "Plano pessoal · 2027";
-  el("sync-label").textContent = authUser ? t("cloudOnline") : t("cloudLocal");
+  el("sync-label").textContent = authUser
+    ? verificationPending
+      ? t("verifyPending")
+      : migrationPending
+        ? t("migrationPending")
+        : t("cloudOnline")
+    : t("cloudLocal");
   el("auth-banner").hidden = !authReady || Boolean(authUser) || !firebaseConfig;
 }
 function renderDashboard() {
@@ -297,7 +311,7 @@ function renderHistory() {
   }`;
 }
 function renderSettings() {
-  return `<div class="page-head"><div><div class="kicker">${t("eyebrow")}</div><h1>${t("settingsTitle")}</h1><p>${t("settingsIntro")}</p></div></div><div class="settings-grid">${renderProfileCard(state.settings, t, esc)}<section class="card settings-block"><h2>${t("dailyGoal")}</h2><p>${t("dailyGoalHint")}</p><form id="goal-form"><div class="field"><label for="goal-input">${t("pages")}</label><input id="goal-input" type="number" min="1" max="100" value="${Number(state.settings.goal) || 3}" required></div><button class="btn primary">${t("save")}</button></form></section><section class="card settings-block"><h2>${t("cloud")}</h2><p>${t("cloudIntro")}</p><div class="cloud-status ${authUser ? "online" : ""}">${authUser ? `${t("cloudOnline")} · ${esc(authUser.email || "")}` : firebaseConfig ? t("cloudLocal") : t("cloudUnavailable")}</div><div><button class="btn ${authUser ? "ghost" : "primary"}" data-action="${authUser ? "signout" : "signin"}" ${!firebaseConfig ? "disabled" : ""}>${authUser ? t("signOut") : t("signIn")}</button></div></section><section class="card settings-block"><h2>${t("backup")}</h2><p>${t("backupIntro")}</p><div class="actions"><button class="btn" data-action="export">${t("export")}</button><button class="btn ghost" data-action="export-xlsx">${t("exportXlsx")}</button><button class="btn ghost" data-action="import">${t("import")}</button></div><input id="import-file" type="file" accept="application/json,.json" hidden></section></div>`;
+  return `<div class="page-head"><div><div class="kicker">${t("eyebrow")}</div><h1>${t("settingsTitle")}</h1><p>${t("settingsIntro")}</p></div></div><div class="settings-grid">${renderProfileCard(state.settings, t, esc)}<section class="card settings-block"><h2>${t("dailyGoal")}</h2><p>${t("dailyGoalHint")}</p><form id="goal-form"><div class="field"><label for="goal-input">${t("pages")}</label><input id="goal-input" type="number" min="1" max="100" value="${Number(state.settings.goal) || 3}" required></div><button class="btn primary">${t("save")}</button></form></section>${renderCloudCard({ t, esc, user: authUser, config: firebaseConfig, verificationPending, migrationPending })}<section class="card settings-block"><h2>${t("backup")}</h2><p>${t("backupIntro")}</p><div class="actions"><button class="btn" data-action="export">${t("export")}</button><button class="btn ghost" data-action="export-xlsx">${t("exportXlsx")}</button><button class="btn ghost" data-action="import">${t("import")}</button></div><input id="import-file" type="file" accept="application/json,.json" hidden></section></div>`;
 }
 function render() {
   renderChrome();
@@ -659,6 +673,64 @@ async function signIn() {
     toast(t("cloudError"));
   }
 }
+function openEmailAuth(mode) {
+  const signup = mode === "signup";
+  modal(
+    signup ? t("signUpHere") : t("emailSignIn"),
+    `<p>${t(signup ? "signUpHint" : "emailSignInHint")}</p>${field("email", t("authEmail"), "", "email", 'required autocomplete="email"')}${field("password", t("authPassword"), "", "password", `required minlength="6" autocomplete="${signup ? "new-password" : "current-password"}"`)}${signup ? field("confirm", t("authConfirm"), "", "password", 'required minlength="6" autocomplete="new-password"') : `<button type="button" class="text-button" data-action="email-reset">${t("forgotPassword")}</button>`}<p class="form-error" id="auth-form-error" role="alert" hidden></p>`,
+    async (data) => {
+      const email = String(data.get("email") || "").trim();
+      const password = String(data.get("password") || "");
+      const errorBox = el("auth-form-error");
+      if (signup && password !== data.get("confirm")) {
+        errorBox.textContent = t("authPasswordMismatch");
+        errorBox.hidden = false;
+        return;
+      }
+      const button = el("modal-form").querySelector(
+        'button[type="submit"], .modal-actions .primary',
+      );
+      button.disabled = true;
+      try {
+        if (signup) await cloud.signUp(email, password);
+        else await cloud.signInEmail(email, password);
+        closeModal();
+        if (signup) {
+          view = "settings";
+          render();
+          toast(t("verifySent"));
+        }
+      } catch (error) {
+        errorBox.textContent = authErrorMessage(error, t);
+        errorBox.hidden = false;
+      } finally {
+        if (button.isConnected) button.disabled = false;
+      }
+    },
+  );
+  el("modal-form").querySelector(".modal-actions .primary").textContent = t(
+    signup ? "createAccount" : "emailSignIn",
+  );
+}
+function openEmailReset() {
+  modal(
+    t("forgotPassword"),
+    `${field("email", t("authEmail"), "", "email", 'required autocomplete="email"')}<p class="form-error" id="auth-form-error" role="alert" hidden></p>`,
+    async (data) => {
+      try {
+        await cloud.resetPassword(String(data.get("email") || "").trim());
+        closeModal();
+        toast(t("resetSent"));
+      } catch (error) {
+        const box = el("auth-form-error");
+        box.textContent = authErrorMessage(error, t);
+        box.hidden = false;
+      }
+    },
+  );
+  el("modal-form").querySelector(".modal-actions .primary").textContent =
+    t("sendReset");
+}
 function exportData() {
   const blob = new Blob([JSON.stringify(state, null, 2)], {
     type: "application/json",
@@ -694,15 +766,22 @@ function showProfilePhotoPreview() {
     image.alt = t("profilePhoto");
     target.replaceChildren(image);
   } else {
-    const initials = (state.settings.name || "27")
+    const initials = (state.settings.name || "")
       .trim()
       .split(/\s+/)
       .slice(0, 2)
       .map((part) => part[0]?.toUpperCase() || "")
       .join("");
-    const span = document.createElement("span");
-    span.textContent = initials;
-    target.replaceChildren(span);
+    if (initials) {
+      const span = document.createElement("span");
+      span.textContent = initials;
+      target.replaceChildren(span);
+    } else {
+      const image = document.createElement("img");
+      image.src = "avatar-placeholder.svg";
+      image.alt = "";
+      target.replaceChildren(image);
+    }
   }
   const remove = document.querySelector('[data-action="profile-photo-remove"]');
   if (remove) remove.disabled = !photo;
@@ -821,6 +900,31 @@ document.addEventListener("click", async (e) => {
     case "signin":
       await signIn();
       break;
+    case "email-signin":
+      openEmailAuth("signin");
+      break;
+    case "email-signup":
+      openEmailAuth("signup");
+      break;
+    case "email-reset":
+      openEmailReset();
+      break;
+    case "verify-resend":
+      try {
+        await cloud?.resendVerification();
+        toast(t("verifySent"));
+      } catch (error) {
+        toast(authErrorMessage(error, t));
+      }
+      break;
+    case "verify-refresh":
+      try {
+        await cloud?.refreshVerification();
+        if (verificationPending) toast(t("verifyStillPending"));
+      } catch (error) {
+        toast(authErrorMessage(error, t));
+      }
+      break;
     case "signout":
       await cloud?.signOut();
       break;
@@ -882,13 +986,39 @@ if ("serviceWorker" in navigator && location.protocol !== "file:")
   navigator.serviceWorker.register("./sw.js").catch(console.warn);
 if (firebaseConfig) {
   connectCloud(firebaseConfig, {
-    onAuth: (user, remote, service, { loadFailed = false } = {}) => {
+    onAuth: (
+      user,
+      remote,
+      service,
+      {
+        loadFailed = false,
+        verificationPending: pending = false,
+        migrationPending: migration = false,
+      } = {},
+    ) => {
       authUser = user;
       authReady = true;
+      verificationPending = pending;
+      migrationPending = migration;
+      if (pending || migration) {
+        view = "settings";
+        render();
+        return;
+      }
       if (loadFailed) {
         render();
         return;
       }
+      if (
+        user &&
+        localStorage.getItem(KEY + "-owner") &&
+        localStorage.getItem(KEY + "-owner") !== user.uid
+      ) {
+        state = initial();
+        hadLocalData = false;
+        localStorage.setItem(KEY, JSON.stringify(state));
+      }
+      if (user) localStorage.setItem(KEY + "-owner", user.uid);
       if (user && remote) {
         if (!hadLocalData || (remote.updatedAt || 0) > (state.updatedAt || 0)) {
           state = normalizeState(remote);

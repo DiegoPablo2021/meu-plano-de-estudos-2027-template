@@ -1328,3 +1328,34 @@ textarea:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+.auth-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.text-button {
+  border: 0;
+  padding: 8px 0;
+  background: none;
+  color: var(--accent, #6fa7ff);
+  cursor: pointer;
+  text-decoration: underline;
+  font: inherit;
+}
+.form-error {
+  color: #ff9da5;
+  margin: 8px 0 0;
+}
+.form-error[hidden] {
+  display: none;
+}
+.brand-mark img,
+.mobile-mark img,
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 6px;
+  box-sizing: border-box;
+}
