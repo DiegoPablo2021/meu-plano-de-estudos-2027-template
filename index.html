@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#081a33" />
+    <meta
+      name="description"
+      content="Painel pessoal de leituras, cursos e evolução para 2027."
+    />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css?v=1" />
+    <title>Meu Plano de Estudos 2027</title>
+  </head>
+  <body data-theme="dark">
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">
+            <span id="brand-initials">27</span>
+          </div>
+          <div>
+            <strong id="brand-name">Seu nome</strong
+            ><small id="brand-subtitle">Plano pessoal · 2027</small>
+          </div>
+        </div>
+        <nav class="nav" aria-label="Navegação">
+          <button class="nav-item active" data-view="dashboard">
+            <span class="nav-icon">◫</span
+            ><span data-i18n="dashboard">Visão geral</span>
+          </button>
+          <button class="nav-item" data-view="books">
+            <span class="nav-icon">▤</span><span data-i18n="books">Livros</span>
+          </button>
+          <button class="nav-item" data-view="courses">
+            <span class="nav-icon">◈</span
+            ><span data-i18n="courses">Cursos</span>
+          </button>
+          <button class="nav-item" data-view="growth">
+            <span class="nav-icon">↗</span
+            ><span data-i18n="growth">Evolução</span>
+          </button>
+          <button class="nav-item" data-view="history">
+            <span class="nav-icon">◷</span
+            ><span data-i18n="history">Histórico</span>
+          </button>
+          <button class="nav-item" data-view="settings">
+            <span class="nav-icon">⚙</span
+            ><span data-i18n="settings">Ajustes</span>
+          </button>
+        </nav>
+        <div class="sidebar-foot">
+          <div class="avatar" id="avatar-initials">27</div>
+          <div>
+            <strong id="profile-name">Seu nome</strong
+            ><small id="sync-label">Salvo neste dispositivo</small>
+          </div>
+        </div>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <div class="top-identity">
+            <div class="mobile-mark">
+              <span id="mobile-initials">27</span>
+            </div>
+            <div class="eyebrow" data-i18n="eyebrow">
+              PLANEJAMENTO PESSOAL / 2027
+            </div>
+          </div>
+          <div class="top-actions">
+            <span class="date-pill" id="today-label"></span>
+            <div class="segmented" data-control="theme" aria-label="Tema">
+              <button data-theme-choice="light">
+                ☀ <span data-i18n="lightTheme">Claro</span></button
+              ><button data-theme-choice="dark">
+                ☾ <span data-i18n="darkTheme">Escuro</span>
+              </button>
+            </div>
+            <div class="segmented" data-control="language" aria-label="Idioma">
+              <button data-lang-choice="pt">PT-BR</button
+              ><button data-lang-choice="en">EN</button>
+            </div>
+          </div>
+        </header>
+        <section id="auth-banner" class="auth-banner" hidden>
+          <div>
+            <strong data-i18n="syncPromptTitle">Sincronize seu plano</strong>
+            <p data-i18n="syncPromptText">
+              Entre com Google para acessar os mesmos dados no computador e no
+              celular.
+            </p>
+          </div>
+          <button class="btn primary" data-action="signin" data-i18n="signIn">
+            Entrar com Google
+          </button>
+        </section>
+        <div id="view"></div>
+      </main>
+    </div>
+    <div id="modal-root"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="app.js?v=1"></script>
+  </body>
+</html>

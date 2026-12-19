@@ -1,0 +1,15 @@
+{
+  "name": "meu-plano-de-estudos-2027",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "check": "node --check app.js && node --check firebase-sync.js && node --check src/model.js && node --check src/i18n.js && node --check scripts/build.mjs && node --test",
+    "format": "prettier --write \"*.js\" \"*.css\" \"*.html\" \"src/*.js\" \"tests/*.js\" \"scripts/*.mjs\"",
+    "format:check": "prettier --check \"*.js\" \"*.css\" \"*.html\" \"src/*.js\" \"tests/*.js\" \"scripts/*.mjs\""
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}
