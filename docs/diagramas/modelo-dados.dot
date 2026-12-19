@@ -1,0 +1,13 @@
+digraph Modelo {
+  graph [label="MEU PLANO DE ESTUDOS 2027 | MODELO DE DADOS", labelloc=t, bgcolor="#081A33", fontname="Arial", fontcolor="white", fontsize=20, pad=0.3, ranksep=0.65];
+  node [shape=record, style=filled, fontname="Arial", fontsize=11, fontcolor="white", fillcolor="#16345D", color="#355984", margin="0.18,0.12"];
+  edge [color="#78A7FF", penwidth=1.5, arrowsize=0.7];
+  root [label="{users/UID/data/main|version\lupdatedAt\l}", fillcolor="#2F6BD9"];
+  settings [label="{settings|name, goal, theme, lang\lprofile: foto e contatos opcionais\l}"];
+  books [label="{books[]|id, title, author\ltotal, current, format\lstatus, notes, link\l}"];
+  courses [label="{courses[]|id, title, provider\lprogress, status, notes, link\l}"];
+  sessions [label="{sessions[]|bookId, date, pages, note\l}"];
+  studies [label="{studySessions[]|courseId, date, minutes, note\l}"];
+  growth [label="{growthSessions[]|meeting, date, actions\lnote, nextStep\l}"];
+  root -> settings; root -> books; root -> courses; root -> sessions; root -> studies; root -> growth;
+}

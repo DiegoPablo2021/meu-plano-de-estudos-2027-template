@@ -1334,6 +1334,26 @@ textarea:focus-visible {
   flex-wrap: wrap;
   gap: 8px;
 }
+.settings-block .actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (max-width: 480px) {
+  .settings-block .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .settings-block .actions .btn {
+    min-width: 0;
+    white-space: normal;
+  }
+  .settings-block .actions .btn:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
 .text-button {
   border: 0;
   padding: 8px 0;

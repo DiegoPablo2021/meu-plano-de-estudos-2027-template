@@ -1,0 +1,16 @@
+digraph Arquitetura {
+  graph [label="MEU PLANO DE ESTUDOS 2027 | ARQUITETURA", labelloc=t, bgcolor="#081A33", fontname="Arial", fontcolor="white", fontsize=20, pad=0.3, ranksep=0.7];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=11, fontcolor="white", fillcolor="#16345D", color="#355984", margin="0.22,0.14"];
+  edge [color="#78A7FF", penwidth=1.5, arrowsize=0.7];
+  pc [label="Desktop | navegador"];
+  phone [label="Mobile | PWA"];
+  local [label="localStorage + cache offline"];
+  hosting [label="Firebase Hosting | HTTPS", fillcolor="#2F6BD9"];
+  auth [label="Firebase Authentication\nGoogle ou e-mail verificado", fillcolor="#6A5770"];
+  rules [label="Regras Firestore\nUID próprio + e-mail verificado", fillcolor="#9A6230"];
+  db [label="Cloud Firestore\nusers/{uid}/data/main", fillcolor="#177A76"];
+  pc -> local; phone -> local;
+  hosting -> pc; hosting -> phone;
+  pc -> auth; phone -> auth;
+  auth -> rules -> db;
+}

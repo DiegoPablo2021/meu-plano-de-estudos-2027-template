@@ -1,0 +1,18 @@
+digraph Fluxo {
+  graph [label="MEU PLANO DE ESTUDOS 2027 | FLUXO DE USO", labelloc=t, bgcolor="#081A33", fontname="Arial", fontcolor="white", fontsize=20, pad=0.3, ranksep=0.65];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=11, fontcolor="white", fillcolor="#16345D", color="#355984", margin="0.22,0.14"];
+  edge [color="#78A7FF", penwidth=1.5, arrowsize=0.7];
+  download [label="Baixar e extrair ZIP", fillcolor="#2F6BD9"];
+  local [label="Node.js + localhost:8765"];
+  profile [label="Perfil e meta opcionais"];
+  plan [label="Cadastrar livros e cursos"];
+  register [label="Registrar leitura, estudo e reuniões"];
+  dashboard [label="Dashboard e histórico", fillcolor="#177A76"];
+  backup [label="JSON restaurável ou Excel", fillcolor="#6A5770"];
+  firebase [label="Firebase próprio opcional"];
+  auth [label="Google ou e-mail e senha"];
+  verify [label="Confirmar e-mail se usar senha"];
+  mobile [label="Mesmo plano no desktop e mobile", fillcolor="#177A76"];
+  download -> local -> profile -> plan -> register -> dashboard -> backup;
+  profile -> firebase -> auth -> verify -> mobile;
+}

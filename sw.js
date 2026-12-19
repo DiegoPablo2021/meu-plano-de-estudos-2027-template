@@ -1,8 +1,8 @@
-const CACHE = "meu-plano-2027-v3";
+const CACHE = "meu-plano-2027-v5";
 const FILES = [
   "./",
   "./index.html",
-  "./styles.css?v=3",
+  "./styles.css?v=5",
   "./app.js?v=3",
   "./src/model.js",
   "./src/i18n.js",
